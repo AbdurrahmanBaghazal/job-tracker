@@ -1,0 +1,217 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            String        @id @default(cuid())
+  name          String?
+  email         String        @unique
+  emailVerified DateTime?
+  image         String?
+  passwordHash  String?
+  accounts      Account[]
+  sessions      Session[]
+  applications  Application[]
+  resumes       Resume[]
+  coverLetters  CoverLetter[]
+  tags          Tag[]
+  reminders     Reminder[]
+  activities    Activity[]
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+}
+
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String?
+  access_token      String?
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String?
+  session_state     String?
+  user              User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+
+  @@unique([identifier, token])
+}
+
+model Application {
+  id             String              @id @default(cuid())
+  userId         String
+  companyName    String
+  jobTitle       String
+  jobUrl         String?
+  location       String?
+  workMode       WorkMode            @default(UNKNOWN)
+  salaryMin      Int?
+  salaryMax      Int?
+  currency       String              @default("USD")
+  source         ApplicationSource   @default(OTHER)
+  status         ApplicationStatus   @default(SAVED)
+  appliedAt      DateTime?
+  responseAt     DateTime?
+  interviewAt    DateTime?
+  followUpAt     DateTime?
+  jobDescription String?
+  notes          String?
+  contactName    String?
+  contactEmail   String?
+  resumeId       String?
+  user           User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  resume         Resume?             @relation(fields: [resumeId], references: [id])
+  coverLetters   CoverLetter[]
+  reminders      Reminder[]
+  activities     Activity[]
+  tags           ApplicationTag[]
+  createdAt      DateTime            @default(now())
+  updatedAt      DateTime            @updatedAt
+
+  @@index([userId, status])
+  @@index([userId, appliedAt])
+}
+
+model Resume {
+  id            String        @id @default(cuid())
+  userId        String
+  name          String
+  fileUrl       String?
+  fileKey       String?
+  fileType      String?
+  extractedText String?
+  isDefault     Boolean       @default(false)
+  user          User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  applications  Application[]
+  coverLetters  CoverLetter[]
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+}
+
+model CoverLetter {
+  id               String      @id @default(cuid())
+  userId           String
+  applicationId    String
+  resumeId         String?
+  title            String
+  content          String
+  emailVersion     String?
+  tone             String      @default("professional")
+  model            String?
+  promptTokens     Int?
+  completionTokens Int?
+  user             User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  application      Application @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+  resume           Resume?     @relation(fields: [resumeId], references: [id])
+  createdAt        DateTime    @default(now())
+  updatedAt        DateTime    @updatedAt
+}
+
+model Tag {
+  id           String           @id @default(cuid())
+  userId       String
+  name         String
+  color        String           @default("#2563eb")
+  user         User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  applications ApplicationTag[]
+
+  @@unique([userId, name])
+}
+
+model ApplicationTag {
+  applicationId String
+  tagId         String
+  application   Application @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+  tag           Tag         @relation(fields: [tagId], references: [id], onDelete: Cascade)
+
+  @@id([applicationId, tagId])
+}
+
+model Reminder {
+  id            String      @id @default(cuid())
+  userId        String
+  applicationId String?
+  type          ReminderType
+  title         String
+  dueAt         DateTime
+  completedAt   DateTime?
+  user          User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  application   Application? @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+  createdAt     DateTime    @default(now())
+}
+
+model Activity {
+  id            String       @id @default(cuid())
+  userId        String
+  applicationId String?
+  type          ActivityType
+  message       String
+  user          User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  application   Application? @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+  createdAt     DateTime     @default(now())
+}
+
+enum ApplicationStatus {
+  SAVED
+  APPLIED
+  SCREENING
+  INTERVIEWING
+  OFFER
+  REJECTED
+  WITHDRAWN
+  GHOSTED
+}
+
+enum WorkMode {
+  REMOTE
+  HYBRID
+  ONSITE
+  UNKNOWN
+}
+
+enum ApplicationSource {
+  LINKEDIN
+  INDEED
+  COMPANY_SITE
+  REFERRAL
+  RECRUITER
+  OTHER
+}
+
+enum ReminderType {
+  FOLLOW_UP
+  INTERVIEW
+  STATUS_CHECK
+  CUSTOM
+}
+
+enum ActivityType {
+  CREATED
+  STATUS_CHANGED
+  NOTE_ADDED
+  COVER_LETTER_GENERATED
+  RESUME_ATTACHED
+}
