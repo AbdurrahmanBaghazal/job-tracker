@@ -27,13 +27,17 @@ export type JobApplication = {
   workMode: WorkMode;
   salaryMin?: number;
   salaryMax?: number;
+  currency?: string;
   source: ApplicationSource;
   status: ApplicationStatus;
   appliedAt?: string;
   responseAt?: string;
   interviewAt?: string;
   followUpAt?: string;
+  jobDescription?: string;
   notes?: string;
+  contactName?: string;
+  contactEmail?: string;
 };
 
 export type Resume = {

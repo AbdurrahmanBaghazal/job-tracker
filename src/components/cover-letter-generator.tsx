@@ -2,13 +2,22 @@
 
 import { useState } from "react";
 
+type GeneratorResult = {
+  coverLetter?: string;
+  emailVersion?: string;
+  strengths?: string[];
+  missingKeywords?: string[];
+  suggestedResumeTweaks?: string[];
+  message?: string;
+};
+
 export function CoverLetterGenerator() {
-  const [result, setResult] = useState("");
+  const [result, setResult] = useState<GeneratorResult>({});
   const [loading, setLoading] = useState(false);
 
   async function handleSubmit(formData: FormData) {
     setLoading(true);
-    setResult("");
+    setResult({});
 
     const response = await fetch("/api/cover-letters/generate", {
       method: "POST",
@@ -17,7 +26,7 @@ export function CoverLetterGenerator() {
     });
 
     const data = await response.json();
-    setResult(data.coverLetter ?? data.message ?? "No response returned.");
+    setResult(data);
     setLoading(false);
   }
 
@@ -57,9 +66,38 @@ export function CoverLetterGenerator() {
       <section className="rounded-lg border bg-card p-6">
         <h2 className="text-lg font-semibold">Draft</h2>
         <div className="mt-4 whitespace-pre-wrap rounded-md bg-muted p-4 text-sm leading-6 text-muted-foreground">
-          {result || "Your AI-generated cover letter will appear here. Add OPENAI_API_KEY to enable live generation."}
+          {result.coverLetter || "Your AI-generated cover letter will appear here. Add OPENAI_API_KEY to enable live generation."}
         </div>
+        {result.emailVersion ? (
+          <div className="mt-4">
+            <h3 className="text-sm font-semibold">Short Email Version</h3>
+            <p className="mt-2 whitespace-pre-wrap rounded-md border bg-background p-3 text-sm leading-6 text-muted-foreground">{result.emailVersion}</p>
+          </div>
+        ) : null}
+        <InsightList title="Strengths to Emphasize" items={result.strengths} />
+        <InsightList title="Missing Keywords" items={result.missingKeywords} />
+        <InsightList title="Suggested Resume Tweaks" items={result.suggestedResumeTweaks} />
+        {result.message ? <p className="mt-4 text-xs text-muted-foreground">{result.message}</p> : null}
       </section>
+    </div>
+  );
+}
+
+function InsightList({ title, items }: { title: string; items?: string[] }) {
+  if (!items?.length) {
+    return null;
+  }
+
+  return (
+    <div className="mt-4">
+      <h3 className="text-sm font-semibold">{title}</h3>
+      <ul className="mt-2 space-y-2 text-sm text-muted-foreground">
+        {items.map((item) => (
+          <li key={item} className="rounded-md border bg-background px-3 py-2">
+            {item}
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }

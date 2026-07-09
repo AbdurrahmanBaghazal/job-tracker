@@ -19,17 +19,14 @@ export async function POST(request: Request) {
   }
 
   if (!process.env.OPENAI_API_KEY) {
-    return NextResponse.json({
-      coverLetter: demoCoverLetter(parsed.data.companyName, parsed.data.jobTitle, parsed.data.tone),
-      message: "OPENAI_API_KEY is not configured, so a demo letter was returned."
-    });
+    return NextResponse.json(demoCoverLetter(parsed.data.companyName, parsed.data.jobTitle, parsed.data.tone));
   }
 
   const openai = getOpenAIClient();
   const response = await openai.responses.create({
     model: "gpt-4.1-mini",
     instructions:
-      "You write truthful, tailored cover letters. Do not invent experience. Use only the resume facts and user-provided job description. Keep the letter concise and specific.",
+      "You write truthful, tailored cover letters. Do not invent experience. Use only the resume facts and user-provided job description. Return clear sections for cover letter, email version, strengths, missing keywords, and suggested resume tweaks.",
     input: [
       `Company: ${parsed.data.companyName ?? "Unknown"}`,
       `Job title: ${parsed.data.jobTitle ?? "Unknown"}`,
@@ -41,13 +38,18 @@ export async function POST(request: Request) {
 
   return NextResponse.json({
     coverLetter: response.output_text,
+    emailVersion: "Ask the model to return structured JSON after OPENAI_API_KEY is configured.",
+    strengths: [],
+    missingKeywords: [],
+    suggestedResumeTweaks: [],
     model: response.model,
     responseId: response.id
   });
 }
 
 function demoCoverLetter(companyName = "your company", jobTitle = "this role", tone = "professional") {
-  return `Dear Hiring Team,
+  return {
+    coverLetter: `Dear Hiring Team,
 
 I am excited to apply for ${jobTitle} at ${companyName}. My background aligns with the role through hands-on experience building user-focused web applications, organizing complex product data, and turning requirements into reliable interfaces.
 
@@ -56,5 +58,11 @@ What stands out to me about this opportunity is the chance to contribute practic
 Thank you for your time and consideration. I would welcome the chance to discuss how my experience can support your team.
 
 Sincerely,
-Your Name`;
+Your Name`,
+    emailVersion: `Hi Hiring Team,\n\nI am applying for ${jobTitle} at ${companyName}. My experience building practical web applications and translating requirements into polished user workflows seems well aligned with the role.\n\nBest,\nYour Name`,
+    strengths: ["Product-focused engineering", "Dashboard and workflow UX", "React and full-stack implementation"],
+    missingKeywords: ["Add real job-description keywords here after pasting the full role"],
+    suggestedResumeTweaks: ["Mirror the role title in your summary if truthful", "Add a measurable result near your most relevant project"],
+    message: "OPENAI_API_KEY is not configured, so a demo analysis was returned."
+  };
 }

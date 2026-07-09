@@ -16,10 +16,12 @@ A full-stack dashboard for tracking job applications, managing resumes, generati
 ## Current MVP
 
 - Dashboard with key job-search metrics
-- Application list, detail, and create screen
+- Application list, detail, create, edit, and delete screens
+- Local browser persistence for application CRUD while database wiring is pending
+- Search, status filters, quick counts, and Kanban-style pipeline view
 - Resume management screen
-- Cover letter generator UI with OpenAI-ready API route
-- Analytics charts
+- Cover letter generator UI with OpenAI-ready API route and demo analysis output
+- Analytics charts and average response time tracking
 - Prisma schema for auth, applications, resumes, letters, reminders, tags, and activity
 - Mock data fallback so the UI runs before infrastructure is connected
 

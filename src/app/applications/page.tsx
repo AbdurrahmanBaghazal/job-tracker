@@ -1,6 +1,5 @@
 import Link from "next/link";
-import { ApplicationsTable } from "@/components/applications-table";
-import { applications } from "@/lib/mock-data";
+import { ApplicationsWorkspace } from "@/components/applications-workspace";
 
 export default function ApplicationsPage() {
   return (
@@ -18,15 +17,7 @@ export default function ApplicationsPage() {
         </Link>
       </div>
 
-      <div className="grid gap-3 sm:grid-cols-4">
-        {["All", "Applied", "Interviewing", "Follow-up Due"].map((filter) => (
-          <button key={filter} className="rounded-md border bg-card px-4 py-2 text-left text-sm font-medium hover:bg-muted">
-            {filter}
-          </button>
-        ))}
-      </div>
-
-      <ApplicationsTable applications={applications} />
+      <ApplicationsWorkspace />
     </div>
   );
 }
