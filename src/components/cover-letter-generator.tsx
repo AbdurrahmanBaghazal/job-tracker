@@ -1,6 +1,8 @@
 "use client";
 
 import { useState } from "react";
+import { Check, Save } from "lucide-react";
+import { createCoverLetterId, saveCoverLetter } from "@/lib/cover-letter-store";
 
 type GeneratorResult = {
   coverLetter?: string;
@@ -8,26 +10,65 @@ type GeneratorResult = {
   strengths?: string[];
   missingKeywords?: string[];
   suggestedResumeTweaks?: string[];
+  model?: string;
+  responseId?: string;
   message?: string;
+};
+
+type GenerationMeta = {
+  companyName: string;
+  jobTitle: string;
+  tone: string;
 };
 
 export function CoverLetterGenerator() {
   const [result, setResult] = useState<GeneratorResult>({});
+  const [lastMeta, setLastMeta] = useState<GenerationMeta | null>(null);
   const [loading, setLoading] = useState(false);
+  const [saveMessage, setSaveMessage] = useState("");
 
   async function handleSubmit(formData: FormData) {
     setLoading(true);
     setResult({});
+    setSaveMessage("");
+    const payload = Object.fromEntries(formData.entries());
+    setLastMeta({
+      companyName: String(payload.companyName || "Unknown company"),
+      jobTitle: String(payload.jobTitle || "Untitled role"),
+      tone: String(payload.tone || "professional")
+    });
 
     const response = await fetch("/api/cover-letters/generate", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(Object.fromEntries(formData.entries()))
+      body: JSON.stringify(payload)
     });
 
     const data = await response.json();
     setResult(data);
     setLoading(false);
+  }
+
+  function handleSaveDraft() {
+    if (!result.coverLetter || !lastMeta) {
+      return;
+    }
+
+    saveCoverLetter({
+      id: createCoverLetterId(),
+      companyName: lastMeta.companyName,
+      jobTitle: lastMeta.jobTitle,
+      tone: lastMeta.tone,
+      coverLetter: result.coverLetter,
+      emailVersion: result.emailVersion,
+      strengths: result.strengths ?? [],
+      missingKeywords: result.missingKeywords ?? [],
+      suggestedResumeTweaks: result.suggestedResumeTweaks ?? [],
+      model: result.model,
+      responseId: result.responseId,
+      createdAt: new Date().toISOString()
+    });
+    setSaveMessage("Draft saved to your cover letter library.");
   }
 
   return (
@@ -68,6 +109,20 @@ export function CoverLetterGenerator() {
         <div className="mt-4 whitespace-pre-wrap rounded-md bg-muted p-4 text-sm leading-6 text-muted-foreground">
           {result.coverLetter || "Your AI-generated cover letter will appear here. Add OPENAI_API_KEY to enable live generation."}
         </div>
+        {result.coverLetter ? (
+          <div className="mt-4 flex flex-wrap items-center gap-3">
+            <button onClick={handleSaveDraft} className="inline-flex items-center gap-2 rounded-md bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground">
+              <Save className="size-4" />
+              Save Draft
+            </button>
+            {saveMessage ? (
+              <p className="inline-flex items-center gap-2 text-sm text-muted-foreground">
+                <Check className="size-4 text-emerald-600" />
+                {saveMessage}
+              </p>
+            ) : null}
+          </div>
+        ) : null}
         {result.emailVersion ? (
           <div className="mt-4">
             <h3 className="text-sm font-semibold">Short Email Version</h3>

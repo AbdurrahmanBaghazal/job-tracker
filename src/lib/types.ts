@@ -47,3 +47,18 @@ export type Resume = {
   isDefault: boolean;
   createdAt: string;
 };
+
+export type SavedCoverLetter = {
+  id: string;
+  companyName: string;
+  jobTitle: string;
+  tone: string;
+  coverLetter: string;
+  emailVersion?: string;
+  strengths: string[];
+  missingKeywords: string[];
+  suggestedResumeTweaks: string[];
+  model?: string;
+  responseId?: string;
+  createdAt: string;
+};

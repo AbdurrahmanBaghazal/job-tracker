@@ -21,6 +21,7 @@ A full-stack dashboard for tracking job applications, managing resumes, generati
 - Search, status filters, quick counts, and Kanban-style pipeline view
 - Resume management screen
 - Cover letter generator UI with OpenAI-ready API route and demo analysis output
+- Saved cover letter library with local persistence, search, copy, and delete actions
 - Analytics charts and average response time tracking
 - Prisma schema for auth, applications, resumes, letters, reminders, tags, and activity
 - Mock data fallback so the UI runs before infrastructure is connected

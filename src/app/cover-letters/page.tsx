@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { PenLine } from "lucide-react";
+import { CoverLettersLibrary } from "@/components/cover-letters-library";
 
 export default function CoverLettersPage() {
   return (
@@ -18,12 +19,7 @@ export default function CoverLettersPage() {
         </Link>
       </div>
 
-      <section className="rounded-lg border bg-card p-8 text-center">
-        <h2 className="text-lg font-semibold">No saved letters yet</h2>
-        <p className="mx-auto mt-2 max-w-xl text-sm text-muted-foreground">
-          Generated cover letters will be saved here with the application, resume version, tone, model, and token usage.
-        </p>
-      </section>
+      <CoverLettersLibrary />
     </div>
   );
 }
